@@ -656,6 +656,9 @@ function updateStudentProfileDisplay() {
   if (avatarIcon) {
     avatarIcon.innerHTML = state.isTeacher ? '<i class="fa-solid fa-chalkboard-user"></i>' : '<i class="fa-solid fa-user-graduate"></i>';
   }
+  if (window.LetterStudentManager) {
+    window.LetterStudentManager.setTeacherMode(Boolean(state.isTeacher));
+  }
 }
 
 function reopenGateway() {
@@ -5683,6 +5686,22 @@ function submitEssay() {
     localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
   } catch (e) {}
 
+  // Sync to Cloud Teacher Manager (will be patched with official Trợ lý Miss Nguyệt score once graded)
+  state.lastCloudRecordPromise = window.LetterStudentManager
+    ? window.LetterStudentManager.recordSubmission({
+        level: 'B2',
+        studentName: state.studentName || 'Học viên B2',
+        studentClass: state.studentClass || '',
+        topicId: topic.id,
+        topicTitle: topic.title_vi || topic.title_en || '',
+        categoryTitle: submissionRecord.categoryTitle,
+        wordCount: words,
+        score: Number(ev.overall || 0),
+        scoreSource: 'system',
+        content: content
+      })
+    : null;
+
   renderSubmissionEvaluationUI(submissionRecord, topic);
   showToast(`🎉 Đã chấm điểm hoàn tất! Điểm dự kiến VSTEP B2: ${ev.overall}/10`, 'success');
 }
@@ -5896,7 +5915,27 @@ function renderSubmissionEvaluationUI(sub, topic) {
   if (window.VstepAIGrader && evalView) {
     const _p = topic ? (topic.prompt || topic.context || topic.title_en || '') : '';
     const _essayText = (sub && (sub.content || sub.text || sub.essay)) || (document.getElementById('essay-textarea') ? document.getElementById('essay-textarea').value : '');
-    window.VstepAIGrader.mountSingle(evalView, { taskType: 'task1', targetLevel: 'B2', prompt: _p, essay: _essayText });
+    window.VstepAIGrader.mountSingle(evalView, {
+      taskType: 'task1',
+      targetLevel: 'B2',
+      prompt: _p,
+      essay: _essayText,
+      onGraded: function(aiData) {
+        if (state.lastCloudRecordPromise && window.LetterStudentManager) {
+          Promise.resolve(state.lastCloudRecordPromise).then(function(recId) {
+            if (recId) window.LetterStudentManager.patchSubmissionWithAI(recId, aiData);
+          });
+        }
+        if (aiData && typeof aiData.overallScore !== 'undefined' && !isNaN(Number(aiData.overallScore))) {
+          const aiScore = Number(Number(aiData.overallScore).toFixed(1));
+          if (sub) sub.score = aiScore;
+          if (state.history && state.history.length > 0 && sub && state.history[0].id === sub.id) {
+            state.history[0].score = aiScore;
+            try { localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history)); } catch (e) {}
+          }
+        }
+      }
+    });
   }
 }
 
