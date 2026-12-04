@@ -40,6 +40,13 @@
   var SITE_NAME = (currentScript && currentScript.getAttribute('data-site-name')) ||
     (document.title ? document.title.split('-')[0].trim() : SITE_ID);
 
+  // Tách riêng hoàn toàn nếu 2 web dùng chung codebase nhưng khác đường dẫn GitHub Pages
+  var _pathSlug = (location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase();
+  if (_pathSlug === 'writingtask1practice-b2nangcao') {
+    SITE_ID = 'writingtask1practice-b2nangcao';
+    SITE_NAME = 'VIET THU B2 NANG CAO';
+  }
+
   var SESSION_STORAGE_KEY = 'vstep_unified_access_v2_' + SITE_ID;
   var TEACHER_FLAG_KEY = 'vstep_unified_teacher_flag_' + SITE_ID;
   var TAB_LOGIN_CACHE_KEY = 'vstep_unified_login_cache_' + SITE_ID;
@@ -71,6 +78,7 @@
     'vstepwritingtask1practice': ['json:letter_student_profile'],
     'vstepwritingtask1practice-b1': ['json:letter_student_profile'],
     'vstepwritingtask1practice-b2': ['json:letter_student_profile'],
+    'writingtask1practice-b2nangcao': ['json:letter_student_profile'],
     'vstepwritingtask2b1': ['json:vstep_student_info'],
     'vstepwritingtask2b2': ['json:vstep_b2_student_info', 'pair:vstep_b2_student_name|vstep_b2_student_class'],
     'vstepwritingtask1b1': ['pair:vstep_student_name|vstep_student_class'],
