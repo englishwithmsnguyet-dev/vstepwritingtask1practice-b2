@@ -766,7 +766,9 @@ function verifyGateway() {
   try {
     const formUrl = 'https://docs.google.com/forms/d/e/1FAIpQLScjhthdSEklX3xgFywh0WVnboJiMrdtwktPgdImgsVwl3ymbQ/formResponse';
     const body = new URLSearchParams();
-    body.append('entry.1205151935', `[TASK 1 - B2 LETTERS] ${rawName} - Lớp: ${rawClass}`);
+    const isB2NangCao = String(location.pathname || '').toLowerCase().includes('writingtask1practice-b2nangcao');
+    const formTag = isB2NangCao ? '[B2 NANG CAO] [TASK 1 - B2 NÂNG CAO]' : '[B2 LEVEL] [TASK 1 - B2 LETTERS]';
+    body.append('entry.1205151935', `${formTag} ${rawName} - Lớp: ${rawClass}`);
     fetch(formUrl, { method: 'POST', mode: 'no-cors', body }).catch(() => {});
   } catch (e) {}
 
