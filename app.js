@@ -6757,3 +6757,13 @@ function showToast(message, type = 'info') {
     }, 300);
   }, 3200);
 }
+
+window.VstepGetLiveAnswerKey = function (inputId) {
+  if (!inputId || typeof state === 'undefined' || !Array.isArray(state.currentExercises)) return null;
+  var m = String(inputId).match(/^trans-input-(\d+)$/);
+  if (!m) return null;
+  var ex = state.currentExercises[parseInt(m[1], 10)];
+  if (!ex || !ex.en) return null;
+  var answers = [ex.en].concat(Array.isArray(ex.accept) ? ex.accept : []).map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+  return answers.length ? { answers: answers, prompt: ex.vi || '' } : null;
+};
